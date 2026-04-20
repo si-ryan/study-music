@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>中国語単語帳</title>
+</head>
+<body style="text-align:center; font-family:sans-serif; margin-top:40px;">
+
+  <h1>中国語単語帳</h1>
+
+  <input id="word" placeholder="中国語（曾）">
+  <input id="pinyin" placeholder="ピンイン（céng）">
+  <input id="meaning" placeholder="意味">
+  <button onclick="addWord()">追加</button>
+
+  <ul id="list"></ul>
+
+  <script>
+    window.onload = function () {
+      const data = JSON.parse(localStorage.getItem("vocab")) || [];
+      data.forEach(item => render(item.word, item.pinyin, item.meaning));
+    };
+
+    function addWord() {
+      const word = document.getElementById("word").value;
+      const pinyin = document.getElementById("pinyin").value;
+      const meaning = document.getElementById("meaning").value;
+
+      if (!word || !meaning) return;
+
+      render(word, pinyin, meaning);
+      save(word, pinyin, meaning);
+
+      document.getElementById("word").value = "";
+      document.getElementById("pinyin").value = "";
+      document.getElementById("meaning").value = "";
+    }
+
+    function render(word, pinyin, meaning) {
+      const li = document.createElement("li");
+
+      li.innerHTML = `
+        ${word} (${pinyin}) = ${meaning}
+        <button class="speakBtn">🔊</button>
+        <button class="delBtn">削除</button>
+      `;
+
+      li.querySelector(".speakBtn").addEventListener("click", () => {
+        speak(word);
+      });
+
+      li.querySelector(".delBtn").addEventListener("click", () => {
+        deleteWord(li, word, pinyin, meaning);
+      });
+
+      document.getElementById("list").appendChild(li);
+    }
+
+    function save(word, pinyin, meaning) {
+      const data = JSON.parse(localStorage.getItem("vocab")) || [];
+      data.push({ word, pinyin, meaning });
+      localStorage.setItem("vocab", JSON.stringify(data));
+    }
+
+    function deleteWord(li, word, pinyin, meaning) {
+      li.remove();
+
+      let data = JSON.parse(localStorage.getItem("vocab")) || [];
+      data = data.filter(item =>
+        !(item.word === word && item.pinyin === pinyin && item.meaning === meaning)
+      );
+
+      localStorage.setItem("vocab", JSON.stringify(data));
+    }
+
+    function speak(text) {
+      speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-CN";
+
+      speechSynthesis.speak(utter);
+    }
+  </script>
+
+</body>
+</html>
